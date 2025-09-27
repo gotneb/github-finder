@@ -4,7 +4,7 @@ import { fetchGithubUser, searchGithubUser } from "../api/github";
 import UserCard from "./UserCard";
 import RecentSearches from "./RecentSearches";
 import { useDebounce } from "use-debounce";
-import type { GitHubUser } from "../types";
+import SuggestionDropdown from "./SuggestionDropdown";
 
 const UserSearch = () => {
   const [username, setUsername] = useState("");
@@ -67,32 +67,25 @@ const UserSearch = () => {
             }}
           />
 
-          {showSuggestions && suggestions?.length > 0 && (
-            <ul className="suggestions">
-              {suggestions.slice(0, 5).map((user: GitHubUser) => (
-                <li
-                  key={user.login}
-                  onClick={() => {
-                    setUsername(user.login);
-                    setShowSuggestions(false);
+          <SuggestionDropdown
+            show={showSuggestions}
+            suggestions={suggestions ?? []}
+            onSelect={(username) => {
+              setUsername(username);
+              setShowSuggestions(false);
 
-                    if (submittedUsername !== user.login) {
-                      setSubmittedUsername(user.login);
-                    } else {
-                      refetch();
-                    }
-                  }}
-                >
-                  <img
-                    src={user.avatar_url}
-                    alt={user.login}
-                    className="avatar-xs"
-                  />
-                  {user.login}
-                </li>
-              ))}
-            </ul>
-          )}
+              if (submittedUsername !== username) {
+                setSubmittedUsername(username);
+              } else {
+                refetch();
+              }
+
+              setrecentUsers((prev) => {
+                const updated = [username, ...prev.filter((u) => u !== username)];
+                return updated.slice(0, 5); // Keep only the last 5 unique searches
+              });
+            }}
+          />
         </div>
         <button type="submit">Search</button>
       </form>
